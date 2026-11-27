@@ -71,3 +71,4 @@ dev_dependencies:
 false_secrets:
   - /test/fixtures/dummy_service_account.json
   - /test/fixtures/mock_credentials.dart
+  - /test/fixtures/auth_blocking_signing_key.pem

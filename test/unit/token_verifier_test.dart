@@ -13,7 +13,9 @@
 // limitations under the License.
 
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
 import 'package:firebase_functions/src/identity/token_verifier.dart';
 import 'package:google_cloud_shelf/google_cloud_shelf.dart';
 import 'package:http/http.dart' as http;
@@ -209,6 +211,46 @@ void main() {
           ),
         ]);
       });
+      test('accepts a token signed by a served securetoken key', () async {
+        final signingKey = RSAPrivateKey(
+          File(
+            'test/fixtures/auth_blocking_signing_key.pem',
+          ).readAsStringSync(),
+        );
+        final verifier = AuthBlockingTokenVerifier(
+          projectId: 'demo-test',
+          httpClient: MockClient(
+            (_) async => http.Response(
+              jsonEncode({
+                'keys': [
+                  {
+                    'kty': 'RSA',
+                    'alg': 'RS256',
+                    'use': 'sig',
+                    'kid': 'securetoken-key',
+                    'n': _base64UrlUint(signingKey.key.modulus!),
+                    'e': _base64UrlUint(signingKey.key.publicExponent!),
+                  },
+                ],
+              }),
+              200,
+            ),
+          ),
+        );
+        final token = JWT(
+          {
+            'iss': 'https://securetoken.google.com/demo-test',
+            'aud': 'run.app',
+            'sub': 'user-123',
+            'exp': _futureTimestamp(),
+          },
+          header: {'kid': 'securetoken-key'},
+        ).sign(signingKey, algorithm: JWTAlgorithm.RS256);
+
+        final payload = await verifier.verifyToken(token, audience: 'run.app');
+
+        expect(payload['sub'], 'user-123');
+      });
     });
 
     group('certificate cache', () {
@@ -229,6 +271,15 @@ String _createTestJwt(Map<String, dynamic> payload) {
       .encode(utf8.encode(jsonEncode(payload)))
       .replaceAll('=', '');
   return '$header.$payloadEncoded.fake-signature';
+}
+
+String _base64UrlUint(BigInt value) {
+  final hex = value.toRadixString(16);
+  final bytes = [
+    for (var i = hex.length.isOdd ? -1 : 0; i < hex.length; i += 2)
+      int.parse(hex.substring(i < 0 ? 0 : i, i + 2), radix: 16),
+  ];
+  return base64Url.encode(bytes).replaceAll('=', '');
 }
 
 /// Returns a timestamp 1 hour in the future (seconds since epoch).
