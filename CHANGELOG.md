@@ -1,5 +1,6 @@
 ## 0.9.0-wip
 
+- Require `firebase_admin_sdk: ^0.6.0` and `google_cloud_firestore: ^0.6.0`.
 - **BREAKING:** Param classes (`Param`, `SecretParam`, `JsonSecretParam`,
   `StringParam`, `IntParam`, `DoubleParam`, `BooleanParam`, `ListParam`,
   `EnumListParam` and `InternalExpression`) can no longer be constructed,
