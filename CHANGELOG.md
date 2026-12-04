@@ -1,4 +1,4 @@
-## 0.9.0-wip
+## 0.9.0
 
 - Require `firebase_admin_sdk: ^0.6.0` and `google_cloud_firestore: ^0.6.0`.
 - **BREAKING:** Param classes (`Param`, `SecretParam`, `JsonSecretParam`,
