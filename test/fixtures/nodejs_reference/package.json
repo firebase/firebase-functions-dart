@@ -7,7 +7,7 @@
     "node": ">=22.0.0"
   },
   "dependencies": {
-    "firebase-functions": "^7.2.5"
+    "firebase-functions": "^7.4.0"
   },
   "private": true
 }
