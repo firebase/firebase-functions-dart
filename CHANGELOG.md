@@ -1,3 +1,8 @@
+## 0.9.1-wip
+
+- Allow `build` 5 (`build: '>=4.0.4 <6.0.0'`), so the package can be used with
+  `build_runner` 2.17, which requires `build` 5.0.0.
+
 ## 0.9.0
 
 - Require `firebase_admin_sdk: ^0.6.0` and `google_cloud_firestore: ^0.6.0`.
