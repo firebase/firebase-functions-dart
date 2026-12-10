@@ -26,6 +26,7 @@ import 'common/cloud_run_id.dart';
 import 'common/environment.dart';
 import 'common/on_init.dart';
 import 'firebase.dart';
+import 'https/compression.dart';
 import 'https/cors.dart';
 
 /// Callback type for the user's function registration code.
@@ -105,6 +106,8 @@ Future<void> runFunctions(
     createLoggingMiddleware(projectId: projectId),
   );
 
+  middleware = middleware.addMiddleware(gzipResponseMiddleware);
+
   // Build request handler with middleware pipeline
   final handler = middleware.addHandler((request) {
     return _routeRequest(request, firebase, env);
@@ -132,6 +135,8 @@ Handler createTestHandler(Firebase firebase) {
   middleware = middleware.addMiddleware(
     createLoggingMiddleware(projectId: env.projectId),
   );
+
+  middleware = middleware.addMiddleware(gzipResponseMiddleware);
 
   return middleware.addHandler(
     (request) => _routeRequest(request, firebase, env),

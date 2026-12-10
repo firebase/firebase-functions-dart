@@ -12,6 +12,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:firebase_functions/src/common/environment.dart';
 import 'package:firebase_functions/src/common/expression.dart';
 import 'package:firebase_functions/src/common/options.dart';
@@ -34,6 +37,100 @@ void main() {
       test('accepts a custom header value', () {
         const opts = RunFunctionsOptions(poweredByHeader: 'MyApp/1.0');
         expect(opts.poweredByHeader, 'MyApp/1.0');
+      });
+    });
+
+    // Exercises gzip through the real router and its order with CORS.
+    group('gzip', () {
+      Handler handlerFor(void Function(Firebase) register) {
+        FirebaseEnv.mockEnvironment = {'FIREBASE_PROJECT': 'demo-test'};
+        final firebase = createFirebaseInternal();
+        register(firebase);
+        return createTestHandler(firebase);
+      }
+
+      final items = List.generate(200, (i) => 'Item $i');
+
+      Request call(String path, {Map<String, String> headers = const {}}) =>
+          Request(
+            'POST',
+            Uri.parse('http://localhost$path'),
+            body: jsonEncode({'data': null}),
+            headers: {
+              'content-type': 'application/json',
+              'accept-encoding': 'gzip',
+              ...headers,
+            },
+          );
+
+      Future<List<int>> bytes(Response response) =>
+          response.read().expand((chunk) => chunk).toList();
+
+      test('gzips a large callable result', () async {
+        final handler = handlerFor(
+          (f) => f.https.onCall(
+            name: 'list',
+            (request, response) async => CallableResult(items),
+          ),
+        );
+
+        final response = await handler(call('/list'));
+
+        expect(response.statusCode, 200);
+        expect(response.headers['content-encoding'], 'gzip');
+        final decoded = jsonDecode(
+          utf8.decode(gzip.decode(await bytes(response))),
+        );
+        expect(decoded, {'result': items});
+      });
+
+      test('does not gzip a streaming callable', () async {
+        final handler = handlerFor(
+          (f) => f.https.onCall(name: 'list', (request, response) async {
+            await response.sendChunk(items);
+            return CallableResult(items);
+          }),
+        );
+
+        final response = await handler(
+          call('/list', headers: {'accept': 'text/event-stream'}),
+        );
+
+        expect(response.headers['content-type'], 'text/event-stream');
+        expect(response.headers['content-encoding'], isNull);
+        expect(await response.readAsString(), contains('Item 199'));
+      });
+
+      test('merges its Vary with the CORS Vary', () async {
+        final handler = handlerFor(
+          (f) => f.https.onRequest(
+            name: 'echo',
+            options: const HttpsOptions(
+              cors: Cors(['https://example.com', 'https://other.com']),
+            ),
+            (request) async => Response.ok(
+              jsonEncode(items),
+              headers: {'content-type': 'application/json'},
+            ),
+          ),
+        );
+
+        final response = await handler(
+          Request(
+            'GET',
+            Uri.parse('http://localhost/echo'),
+            headers: {
+              'origin': 'https://example.com',
+              'accept-encoding': 'gzip',
+            },
+          ),
+        );
+
+        expect(response.headers['content-encoding'], 'gzip');
+        expect(
+          response.headers['vary']!.split(', '),
+          containsAll(['Accept-Encoding', 'Origin']),
+        );
       });
     });
 
