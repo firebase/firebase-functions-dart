@@ -1,3 +1,13 @@
+## 0.9.1-wip
+
+- Gzip HTTPS and callable responses when the client sends
+  `Accept-Encoding: gzip`. Cloud Run does not compress responses, and
+  `HttpServer.autoCompress` skips bodies with a `Content-Length`, so large JSON
+  results were sent uncompressed. Text and JSON bodies of 1 KiB or more are
+  compressed and get `Vary: Accept-Encoding`. Streamed bodies, including a
+  callable's server-sent events, and responses that already set
+  `Content-Encoding` are left as is.
+
 ## 0.9.0
 
 - Require `firebase_admin_sdk: ^0.6.0` and `google_cloud_firestore: ^0.6.0`.
