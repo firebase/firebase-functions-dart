@@ -1,2 +1,10 @@
-# Workspace test fixture package (native_reference); not part of published package.
+# Workspace test fixture package (native_reference).
+# Exclude its files from the published archive because this directory lives
+# under `test/`, so `dart pub publish` treats `package:native_reference/...`
+# imports in its Dart sources as undeclared dependencies of `firebase_functions`.
+# Keep `pubspec.yaml` because the root `pubspec.yaml` lists this directory in
+# `workspace:`; without it, `dart pub deps` fails in packages that depend on
+# `firebase_functions`. See
+# https://github.com/firebase/firebase-functions-dart/issues/273
 *
+!pubspec.yaml

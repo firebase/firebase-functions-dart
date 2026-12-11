@@ -1,3 +1,10 @@
+## 0.9.1
+
+- Fix `No workspace packages matching` errors in commands such as
+  `dart pub deps` and, on Dart < 3.14, `dart run`, when depending on
+  `firebase_functions` directly or transitively, caused by omitting a
+  `workspace:` member's `pubspec.yaml` from the 0.9.0 archive.
+
 ## 0.9.0
 
 - Require `firebase_admin_sdk: ^0.6.0` and `google_cloud_firestore: ^0.6.0`.
