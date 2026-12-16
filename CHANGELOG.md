@@ -1,3 +1,9 @@
+## 0.9.2-wip
+
+- Allow `build` 5 (`'>=4.0.4 <6.0.0'`), enabling `build_runner` 2.17+.
+- Allow `google_cloud_firestore` 0.7 (`'>=0.6.0 <0.8.0'`) and
+  `google_cloud_logging` 0.7 (`'>=0.6.0 <0.8.0'`).
+
 ## 0.9.1
 
 - Fix `No workspace packages matching` errors in commands such as
