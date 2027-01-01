@@ -233,7 +233,7 @@ jobs:
           sdk: stable
 
       - name: Setup Java 21
-        uses: actions/setup-java@60d2c8e17ef7d5b15559388ab6e3266c0092e942
+        uses: actions/setup-java@b56ac6b525152af1c4d92b3c8b41a3d9746ef98c
         with:
           distribution: temurin
           java-version: '21'
